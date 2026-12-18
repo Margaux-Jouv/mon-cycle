@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon cycle</title>
+<meta name="theme-color" content="#6d1330">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon cycle">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#fff8f9;--ink:#2a0d17;--mut:#7d5a64;--line:#f1dde2;--card:#fcf0f3;--bdx:#6d1330;--em:#c2255c;--emd:#9e1a4a;--on:#fff;--pink:#f9dbe4;--mint:#fbe4eb;--red:#d93a50;--green:#8fcaa6;--yel:#f2d27c}
+@media (prefers-color-scheme:dark){:root{--bg:#1c0910;--ink:#fbecef;--mut:#c49aa6;--line:#3d1a26;--card:#2a1019;--bdx:#4a0c20;--em:#d64577;--emd:#f590b2;--pink:#47172a;--mint:#3a1422}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+body.locked{padding-bottom:0}body.locked main,body.locked nav{display:none}
+h1,h2,h3{line-height:1.08;margin:0}h2{font-size:26px;font-weight:800}h3{font-size:17px;margin:22px 0 8px}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--emd);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:800;white-space:nowrap;width:5.5em}
+.st{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:7px;border:1.5px solid var(--line);position:relative;flex:none}
+.st.red{background:var(--red);border-color:var(--red)}.st.green{background:var(--green);border-color:var(--green)}.st.white{background:#fff;border-color:#e3c9d1}.st.yellow{background:var(--yel);border-color:var(--yel)}.st.none{background:transparent;border-style:dashed}
+.st svg{width:22px;height:22px}.st b{position:absolute;right:-5px;bottom:-6px;background:var(--ink);color:var(--bg);font-size:11px;border-radius:9px;padding:0 5px;line-height:16px}
+.small{font-size:13px;color:var(--mut)}
+.btn{min-height:48px;border-radius:12px;border:0;padding:0 18px;font-weight:800;background:var(--em);color:var(--on);flex:1}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink);flex:none}
+.actions{display:flex;gap:10px;margin:18px 0 8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<style>
+header{background:var(--bdx);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+header .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;font-weight:800}#sync{font-size:13px;opacity:.9}
+</style>
+<header><div class="wrap"><h1>Mon cycle</h1><span id="sync"></span></div></header>
+
+<style>
+#auth{padding-block:24px}#auth h2{margin-bottom:6px}
+#auth label{display:block;font-weight:600;margin:16px 0 6px}
+#auth input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+#aMsg{min-height:24px;margin-top:8px;font-weight:600;color:var(--emd)}
+</style>
+<section id="auth" class="wrap" hidden>
+  <h2>Connexion</h2>
+  <p class="small">Vos données sont liées à votre compte : vous les retrouvez sur tous vos appareils, et personne d'autre ne peut les lire.</p>
+  <form id="aForm">
+    <label for="aMail">E-mail</label><input id="aMail" type="email" autocomplete="username" required>
+    <label for="aPw">Mot de passe (8 caractères minimum)</label><input id="aPw" type="password" autocomplete="current-password" minlength="8" required>
+    <div class="actions"><button class="btn ghost" type="button" id="aUp">Créer mon compte</button><button class="btn" type="submit" id="aIn">Se connecter</button></div>
+    <div id="aMsg" role="status"></div>
+  </form>
+</section>
+
+<style>
+.datebar{display:flex;align-items:center;gap:8px;margin:16px 0 12px}
+.datebar>button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.datebar .d{flex:1;text-align:center}.datebar .d strong{display:block;font-size:20px;text-transform:capitalize}
+.today{border:0;background:none;color:var(--emd);font-weight:600;padding:4px;min-height:32px}
+.prev{display:flex;gap:14px;align-items:center;background:var(--mint);border-radius:14px;padding:14px 16px}
+.prev .st{width:56px;height:56px;border-radius:10px}.prev .st svg{width:36px;height:36px}.prev .st b{font-size:13px;line-height:20px;padding:0 7px}
+.prev code{font:800 26px/1.1 "Schibsted Grotesk",sans-serif;display:block;overflow-wrap:anywhere}
+.grp{margin-top:18px}.grp>p{margin:0 0 8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);text-align:left;line-height:1.15}
+.chips button b{display:block;font-size:17px}.chips button span{font-size:12px;color:var(--mut)}
+.chips button[aria-pressed=true]{border-color:var(--emd);background:var(--em);color:var(--on)}.chips button[aria-pressed=true] span{color:var(--on);opacity:.85}
+.chips.bleed button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.chips.bleed button[aria-pressed=true] span{color:#fff}
+.flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.flags label{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.flags input{width:22px;height:22px;accent-color:var(--emd)}
+textarea{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--card);font-size:16px}
+#saved{min-height:22px;color:var(--emd);font-weight:600}
+</style>
+<main>
+<section id="tab-saisie" class="wrap">
+  <div class="datebar"><button id="dPrev" aria-label="Jour précédent">‹</button><div class="d"><span class="small" id="dCd"></span><strong id="dLbl"></strong><button class="today" id="dToday">Aujourd'hui</button></div><button id="dNext" aria-label="Jour suivant">›</button></div>
+  <div class="prev"><span id="pSt"></span><div><span class="small">Notation du jour</span><code id="pCode">—</code></div></div>
+  <div id="form"></div>
+  <div class="actions"><button class="btn ghost" id="bClear">Effacer</button><button class="btn" id="bSave">Enregistrer</button></div>
+  <div id="saved" role="status"></div>
+</section>
+
+<style>
+.sel{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;margin:16px 0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi div{background:var(--card);border-radius:12px;padding:12px}.kpi strong{display:block;font-size:30px;font-weight:800;line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
+.kpi .hl{background:var(--em);color:var(--on)}.kpi .hl span{color:var(--on);opacity:.85}
+.chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:8px}
+.cell{border:1px solid var(--line);border-radius:10px;padding:6px 4px 8px;display:grid;justify-items:center;gap:4px;text-align:center;font-size:11px;line-height:1.1}
+.cell .n{font-weight:800;font-size:13px}.cell code{font:600 11px/1.15 "Schibsted Grotesk",sans-serif;overflow-wrap:anywhere;min-height:13px}
+.cell.pk{border:2px solid var(--emd)}.cell.fut{opacity:.35}
+.hist{display:grid;gap:10px;margin-top:8px}
+.hist .row{display:grid;grid-template-columns:6.5em 1fr;gap:10px;align-items:center;font-size:14px}
+.hist .bar{position:relative;height:26px;background:var(--card);border-radius:6px}
+.hist .fill{position:absolute;inset:0 auto 0 0;background:var(--pink);border-radius:6px}
+.hist .pm{position:absolute;top:-3px;bottom:-3px;width:4px;background:var(--emd);border-radius:2px}
+.hist .lab{position:absolute;left:8px;top:3px;font-weight:600;font-size:13px}
+.empty{background:var(--card);border-radius:14px;padding:22px;margin-top:16px}
+</style>
+<section id="tab-recap" class="wrap" hidden><div id="recap"></div></section>
+
+<style>
+.help section{margin-top:26px}
+.tool{background:var(--pink);border-radius:14px;padding:14px;margin-top:10px}
+.tool ol{margin:6px 0 12px;padding-left:20px}
+.tool label.f{display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:12px;background:var(--em);color:var(--on);font-weight:800}
+.tool input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#cv{width:100%;border-radius:10px;margin-top:12px;touch-action:manipulation;display:none;background:#000}
+#mStep{font-weight:600;margin-top:10px}#mRes{margin-top:10px}#mRes strong{font-size:28px;display:block}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row2 .btn{flex:1 1 140px}
+.refrow{display:flex;gap:8px;flex-wrap:wrap}.refrow select,.refrow input{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}.refrow select{flex:1 1 200px}.refrow input{width:7em}
+.warn{border-left:4px solid var(--emd);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;font-size:14px}
+</style>
+<section id="tab-aide" class="wrap help" hidden>
+  <h2 style="margin-top:18px">Aide-mémoire</h2>
+  <p class="warn">Aide personnelle à la notation. Elle ne remplace pas votre praticienne FertilityCare et ne doit pas servir seule pour décider d'éviter une grossesse.</p>
+
+  <section>
+    <h3>Mesurer l'étirement avec une photo</h3>
+    <div class="tool">
+      <ol>
+        <li>Étirez la glaire entre le pouce et l'index, une seule fois.</li>
+        <li>Posez juste à côté un objet de taille connue (une règle, une pièce ou une carte), à la même distance de l'objectif.</li>
+        <li>Prenez la photo bien de face, puis touchez les deux bords de l'objet et enfin les deux extrémités du filament.</li>
+      </ol>
+      <div class="refrow"><select id="mRef" aria-label="Objet de référence"></select><input id="mMm" type="number" inputmode="decimal" step="0.1" aria-label="Longueur de la référence en mm" placeholder="mm" hidden></div>
+      <div style="margin-top:10px"><label class="f" for="mFile">Prendre ou choisir une photo</label><input id="mFile" type="file" accept="image/*" capture="environment"></div>
+      <canvas id="cv"></canvas>
+      <div id="mStep" role="status"></div>
+      <div id="mRes"></div>
+      <div class="row2" id="mAct" hidden><button class="btn ghost" id="mReset">Recommencer les points</button><button class="btn" id="mUse">Reporter dans la saisie</button></div>
+      <p class="small">La photo reste sur votre téléphone : elle n'est ni enregistrée ni envoyée. Une photo prise de biais fausse la mesure. En cas de doute, fiez-vous à votre observation directe.</p>
+    </div>
+  </section>
+
+  <section><h3>Observer</h3>
+    <p>Observez à chaque passage aux toilettes, avant et après : essuyez de l'avant vers l'arrière, notez la sensation (sec, humide, lubrifiant), puis regardez la glaire et testez son étirement entre deux doigts. Le soir, notez <strong>le signe le plus fertile de la journée</strong>, et sa fréquence.</p></section>
+
+  <section><h3>Saignements</h3><table><tbody id="hBleed"></tbody></table></section>
+  <section><h3>Sensation et étirement</h3><table><tbody id="hObs"></tbody></table></section>
+  <section><h3>Couleur et consistance</h3><p class="small">S'ajoutent aux codes 6, 8 ou 10, par exemple 10KL.</p><table><tbody id="hCol"></tbody></table></section>
+  <section><h3>Fréquence</h3><table><tbody id="hFreq"></tbody></table></section>
+  <section><h3>Gommettes</h3><table><tbody id="hStamp"></tbody></table></section>
+  <section><h3>Jour Peak</h3>
+    <p>Le Peak est le <strong>dernier jour</strong> de glaire de type Peak : claire (K, y compris C/K), étirable (10) ou lubrifiante (L, 10DL, 10SL, 10WL), quelle qu'en soit la quantité. On ne le reconnaît qu'après coup, le lendemain. On compte ensuite les jours 1, 2 et 3 après le Peak.</p>
+    <p>L'application propose le Peak automatiquement : c'est le dernier jour de type Peak suivi d'un jour qui ne l'est pas. Il reste « à confirmer » tant que les 3 jours suivants ne sont pas notés. Vous pouvez aussi l'imposer avec la case « C'est mon Peak ».</p>
+    <p>I = rapport sexuel (s'ajoute au code du jour).</p></section>
+
+  <section><h3>Mon compte</h3>
+    <p class="small" id="acc"></p>
+    <div class="row2"><button class="btn" id="bExp">Exporter mes données</button><button class="btn ghost" id="bOut">Se déconnecter</button></div>
+    <p class="small">L'export télécharge un fichier avec tous vos jours notés : gardez-en une copie de temps en temps.</p>
+  </section>
+  <p class="small" style="margin:28px 0">Codes du système VDRS de la méthode Creighton, en résumé. Les descriptions officielles vous sont données par votre praticienne.</p>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{min-height:62px;border:0;background:none;font-weight:600;font-size:15px;color:var(--mut);border-top:3px solid transparent}
+nav button[aria-current=page]{color:var(--emd);border-top-color:var(--emd)}
+</style>
+<nav><button data-tab="saisie" aria-current="page">Saisie</button><button data-tab="recap">Récap</button><button data-tab="aide">Aide</button></nav>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>iso(new Date());
+const dm=s=>{const d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)};
+
+const BLEED=[['H','abondant'],['M','modéré'],['L','léger'],['VL','très léger'],['B','brun / noir']];
+const OBS=[['0','sec'],['2','humide sans lubrification'],['2W','mouillé sans lubrification'],['4','brillant sans lubrification'],['6','collant, ~0,5 cm'],['8','poisseux, 1 à 2 cm'],['10','étirable, 2,5 cm et plus'],['10DL','humide avec lubrification'],['10SL','brillant avec lubrification'],['10WL','mouillé avec lubrification']];
+const COL=[['B','brun / noir'],['C','trouble (blanc)'],['C/K','trouble / clair'],['G','gommeux'],['K','clair'],['L','lubrifiant'],['P','pâteux (crémeux)'],['R','rouge'],['Y','jaune (même pâle)']];
+const FREQ=[['X1','vu une fois'],['X2','vu deux fois'],['X3','vu trois fois'],['AD','toute la journée']];
+const MUC=['6','8','10','10DL','10SL','10WL'],PKO=['10','10DL','10SL','10WL'];
+const baby='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="#ffe1c7" stroke="#6b4a3a" stroke-width="1.3"/><path d="M12 5c1.5-2 3.5-1.5 3.5 0" fill="none" stroke="#6b4a3a" stroke-width="1.3"/><circle cx="9.3" cy="12.3" r="1" fill="#3b2a22"/><circle cx="14.7" cy="12.3" r="1" fill="#3b2a22"/><path d="M9.5 16c1.5 1.3 3.5 1.3 5 0" fill="none" stroke="#3b2a22" stroke-width="1.2" stroke-linecap="round"/></svg>';
+
+const mu=e=>!!e&&MUC.includes(e.obs);
+const pk=e=>!!e&&(PKO.includes(e.obs)||(e.col||[]).some(c=>c==='K'||c==='C/K'||c==='L'));
+const blank=()=>({bleed:'',obs:'',col:[],freq:'',start:false,peak:false,bip:false,i:false,note:'',stretch:null});
+const isEmpty=e=>!e||!(e.bleed||e.obs||(e.col&&e.col.length)||e.freq||e.start||e.peak||e.bip||e.i||(e.note&&e.note.trim()));
+const code=e=>e?[e.bleed,(e.obs||'')+(e.col||[]).join(''),e.freq,e.i?'I':''].filter(Boolean).join(' '):'';
+const stHTML=s=>`<span class="st ${s.c}" title="${esc(s.lbl||'')}">${s.baby?baby:''}${s.t!==''&&s.t!=null?`<b>${s.t}</b>`:''}</span>`;
+
+/* ---------- stockage : téléphone + Supabase ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const CFG=window.APP_CONFIG||{};
+const cfgOk=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&!/COLLE/.test(CFG.SUPABASE_URL+CFG.SUPABASE_ANON_KEY));
+const sb=cfgOk&&window.supabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let days=LS.get('fc-days',{}),pend=LS.get('fc-pend',{}),uid=LS.get('fc-uid',null),email=LS.get('fc-mail','');
+const sync=t=>{$('#sync').textContent=t};
+const saveLocal=()=>{LS.set('fc-days',days);LS.set('fc-pend',pend)};
+
+let flushing=false;
+async function flush(){
+  if(!sb||!uid||flushing)return;
+  const ks=Object.keys(pend);if(!ks.length){sync(navigator.onLine?'Synchronisé':'Hors ligne');return}
+  if(!navigator.onLine){sync('Hors ligne · '+ks.length+' en attente');return}
+  flushing=true;sync('Synchronisation…');
+  try{
+    for(const d of ks){
+      const v=pend[d];
+      const r=v===null?await sb.from('cycle_days').delete().eq('date',d):await sb.from('cycle_days').upsert({user_id:uid,date:d,data:v,updated_at:new Date().toISOString()},{onConflict:'user_id,date'});
+      if(r.error)throw r.error;
+      if(pend[d]===v)delete pend[d];
+    }
+    saveLocal();sync('Synchronisé');
+  }catch(e){sync('Pas de réseau · gardé sur le téléphone')}
+  flushing=false;
+  if(Object.keys(pend).length&&navigator.onLine)setTimeout(flush,15000);
+}
+async function pull(){
+  if(!sb||!uid||!navigator.onLine)return;
+  const r=await sb.from('cycle_days').select('date,data').order('date');
+  if(r.error){sync('Pas de réseau · gardé sur le téléphone');return}
+  const m={};(r.data||[]).forEach(x=>{m[x.date]=x.data});
+  Object.keys(pend).forEach(d=>{if(pend[d]===null)delete m[d];else m[d]=pend[d]});
+  days=m;saveLocal();
+  if(!dirty)loadDraft();
+  renderEntry();if(state.tab==='recap')renderRecap();
+  flush();
+}
+function put(d,e){
+  if(isEmpty(e)){delete days[d];pend[d]=null}else{days[d]=e;pend[d]=e}
+  saveLocal();flush();
+}
+
+/* ---------- cycles ---------- */
+function cycles(map){
+  const ks=Object.keys(map).filter(k=>!isEmpty(map[k])).sort();
+  if(!ks.length)return[];
+  const starts=ks.filter(k=>map[k].start);
+  if(!starts.length||starts[0]>ks[0])starts.unshift(ks[0]);
+  const t=today(),lastKey=ks[ks.length-1];
+  return starts.map((s,j)=>{
+    const next=starts[j+1];
+    const end=next?add(next,-1):(lastKey>t?lastKey:t);
+    const n=Math.min(diff(s,end)+1,150);
+    const ds=[];for(let i=0;i<n;i++){const d=add(s,i);ds.push({d,e:isEmpty(map[d])?null:map[d]})}
+    const c={start:s,end,done:!!next,days:ds};
+    const E=ds.map(x=>x.e);let p=-1,man=false;
+    for(let i=E.length-1;i>=0;i--)if(E[i]&&E[i].peak){p=i;man=true;break}
+    if(p<0)for(let i=E.length-2;i>=0;i--)if(pk(E[i])&&E[i+1]&&!pk(E[i+1])){p=i;break}
+    c.peak=p;c.confirmed=p>=0&&(man||[1,2,3].every(k=>E[p+k]&&!pk(E[p+k])));
+    ds.forEach((x,i)=>{
+      const e=x.e;let s={c:'none',lbl:'Non noté'};
+      if(e){
+        if(e.bleed)s={c:'red',lbl:'Saignement'};
+        else if(i===p)s={c:'white',baby:true,t:'P',lbl:'Jour Peak'};
+        else if(p>=0&&i>p&&i<=p+3)s={c:e.bip?'yellow':(mu(e)?'white':'green'),baby:true,t:i-p,lbl:'Peak + '+(i-p)};
+        else if(e.bip)s={c:'yellow',lbl:'Profil infertile de base'};
+        else if(mu(e))s={c:'white',baby:true,lbl:'Glaire, jour fertile'};
+        else s={c:'green',lbl:'Jour sec'};
+      }
+      x.s=s;
+    });
+    return c;
+  });
+}
+const cycleOf=(map,d)=>cycles(map).find(c=>d>=c.start&&d<=c.end);
+
+/* ---------- état ---------- */
+const state={tab:'saisie',date:today(),draft:blank(),cyc:null};
+let dirty=false;
+const loadDraft=()=>{state.draft=Object.assign(blank(),JSON.parse(JSON.stringify(days[state.date]||{})));dirty=false};
+
+/* ---------- saisie ---------- */
+const grp=(k,title,list,cls='')=>`<div class="grp"><p>${title}</p><div class="chips ${cls}">${list.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="false"><b>${esc(v)}</b><span>${esc(l)}</span></button>`).join('')}</div></div>`;
+$('#form').innerHTML=
+  grp('bleed','Saignement',BLEED,'bleed')+
+  grp('obs','Sensation et étirement (le plus fertile du jour)',OBS)+
+  grp('col','Couleur et consistance (plusieurs choix possibles)',COL)+
+  grp('freq','Fréquence',FREQ)+
+  `<div class="grp"><p>Repères</p><div class="flags">
+    <label><input type="checkbox" id="fStart">1<sup>er</sup> jour du cycle</label>
+    <label><input type="checkbox" id="fPeak">C'est mon Peak</label>
+    <label><input type="checkbox" id="fBip">PIB (gommette jaune)</label>
+    <label><input type="checkbox" id="fI">Rapport (I)</label></div></div>
+   <div class="grp"><p>Note</p><textarea id="fNote" placeholder="Symptômes, remarque…"></textarea><p class="small" id="fStretch"></p></div>`;
+
+function renderEntry(){
+  const d=state.date,x=state.draft;
+  $('#dLbl').textContent=parse(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  $('#dNext').disabled=d>=today();
+  $$('#form [data-k]').forEach(b=>{const k=b.dataset.k,v=b.dataset.v;b.setAttribute('aria-pressed',k==='col'?String(x.col.includes(v)):String(x[k]===v))});
+  $('#fStart').checked=x.start;$('#fPeak').checked=x.peak;$('#fBip').checked=x.bip;$('#fI').checked=x.i;
+  if(document.activeElement!==$('#fNote'))$('#fNote').value=x.note||'';
+  $('#fStretch').textContent=x.stretch?`Étirement mesuré sur photo : ${(x.stretch/10).toFixed(1).replace('.',',')} cm`:'';
+  const tmp={...days,[d]:x},c=cycleOf(tmp,d);
+  const s=c?c.days.find(y=>y.d===d).s:{c:'none'};
+  $('#pSt').innerHTML=stHTML(isEmpty(x)?{c:'none'}:s);
+  $('#pCode').textContent=code(x)||'—';
+  $('#dCd').textContent=c?`Jour ${diff(c.start,d)+1} du cycle${s.lbl&&!isEmpty(x)?' · '+s.lbl:''}`:'';
+}
+const edited=()=>{dirty=true;$('#saved').textContent='';renderEntry()};
+$('#form').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]');if(!b)return;
+  const k=b.dataset.k,v=b.dataset.v,x=state.draft;
+  if(k==='col')x.col=x.col.includes(v)?x.col.filter(c=>c!==v):[...x.col,v];
+  else x[k]=x[k]===v?'':v;
+  if(k==='bleed'&&['H','M','L'].includes(x.bleed)&&!x.start){
+    let recent=false;for(let i=1;i<=6;i++){const p=days[add(state.date,-i)];if(p&&(p.bleed||p.start)){recent=true;break}}
+    if(!recent&&Object.keys(days).length)x.start=true;
+  }
+  if(k==='obs')x.stretch=null;
+  edited();
+});
+[['fStart','start'],['fPeak','peak'],['fBip','bip'],['fI','i']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{state.draft[k]=e.target.checked;edited()}));
+$('#fNote').addEventListener('input',e=>{state.draft.note=e.target.value;dirty=true;$('#saved').textContent=''});
+const go=n=>{state.date=add(state.date,n);loadDraft();$('#saved').textContent='';renderEntry()};
+$('#dPrev').onclick=()=>go(-1);$('#dNext').onclick=()=>{if(state.date<today())go(1)};
+$('#dToday').onclick=()=>{state.date=today();loadDraft();renderEntry()};
+$('#bSave').onclick=()=>{put(state.date,JSON.parse(JSON.stringify(state.draft)));dirty=false;$('#saved').textContent='Enregistré.';renderEntry()};
+$('#bClear').onclick=()=>{state.draft=blank();put(state.date,state.draft);dirty=false;$('#saved').textContent='Jour effacé.';renderEntry()};
+
+/* ---------- récap ---------- */
+function renderRecap(){
+  const cs=cycles(days),el=$('#recap');
+  if(!cs.length){el.innerHTML='<div class="empty"><h2>Aucun jour noté</h2><p>Commencez dans l\'onglet Saisie : le premier jour de vos règles ouvre votre premier cycle.</p></div>';return}
+  if(state.cyc==null||state.cyc>=cs.length)state.cyc=cs.length-1;
+  const c=cs[state.cyc],len=c.days.length,t=today();
+  const bl=c.days.filter(x=>x.e&&x.e.bleed).length,mc=c.days.filter(x=>mu(x.e)).length,noted=c.days.filter(x=>x.e).length;
+  const pDay=c.peak>=0?c.peak+1:null;
+  const done=cs.filter(x=>x.done),avg=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length*10)/10:null;
+  const avgLen=avg(done.map(x=>x.days.length)),avgPost=avg(done.filter(x=>x.peak>=0).map(x=>x.days.length-x.peak-1));
+  const k=(v,l,hl)=>`<div class="${hl?'hl':''}"><strong>${v??'—'}</strong><span>${l}</span></div>`;
+  const opts=cs.map((x,i)=>`<option value="${i}"${i===state.cyc?' selected':''}>Cycle du ${dm(x.start)}${x.done?' au '+dm(x.end)+' · '+x.days.length+' j':' · en cours'}</option>`).reverse().join('');
+  const max=Math.max(...cs.map(x=>x.days.length),28);
+  el.innerHTML=`<select class="sel" id="rSel" aria-label="Choisir un cycle">${opts}</select>
+  <div class="kpi">
+    ${c.done?k(len+' j','Durée du cycle',1):k('J'+(diff(c.start,t)+1),'Jour du cycle aujourd\'hui',1)}
+    ${k(pDay?'J'+pDay:null,pDay?(c.confirmed?'Jour Peak':'Peak à confirmer'):'Peak pas encore identifié')}
+    ${k(c.done&&pDay?(len-pDay)+' j':null,'Phase post-Peak')}
+    ${k(bl+' / '+mc,'Jours de saignement / de glaire')}
+  </div>
+  <h3>Tableau du cycle <span class="small">· ${noted} jour${noted>1?'s':''} noté${noted>1?'s':''}</span></h3>
+  <div class="chart">${c.days.map((x,i)=>`<div class="cell${i===c.peak?' pk':''}${x.d>t?' fut':''}"><span class="n">${i+1}</span><span class="small">${dm(x.d)}</span>${stHTML(x.s)}<code>${esc(code(x.e))}</code></div>`).join('')}</div>
+  <h3>Historique</h3>
+  <p class="small">${avgLen?`Cycle moyen : ${String(avgLen).replace('.',',')} j${avgPost?` · phase post-Peak moyenne : ${String(avgPost).replace('.',',')} j`:''}`:'Les moyennes apparaîtront après un premier cycle complet.'}</p>
+  <div class="hist">${cs.map(x=>{const L=x.days.length;return`<div class="row"><span>${dm(x.start)}${x.done?'':' ·<br>en cours'}</span><div class="bar"><div class="fill" style="width:${L/max*100}%"></div>${x.peak>=0?`<div class="pm" style="left:calc(${(x.peak+.5)/max*100}% - 2px)"></div>`:''}<span class="lab">${L} j${x.peak>=0?' · Peak J'+(x.peak+1):''}</span></div></div>`}).reverse().join('')}</div>
+  <p class="small" style="margin:18px 0">Le trait framboise marque le jour Peak.</p>`;
+  $('#rSel').onchange=e=>{state.cyc=+e.target.value;renderRecap()};
+}
+
+/* ---------- aide ---------- */
+const rows=l=>l.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+$('#hBleed').innerHTML=rows([['H','abondant (heavy)'],['M','modéré'],['L','léger'],['VL','très léger'],['B','brun ou noir']]);
+$('#hObs').innerHTML=rows([['0','sec'],['2','humide, sans lubrification'],['2W','mouillé, sans lubrification'],['4','brillant, sans lubrification'],['6','collant : s\'étire d\'environ ¼ de pouce (~0,5 cm)'],['8','poisseux : ½ à ¾ de pouce (1 à 2 cm)'],['10','étirable : 1 pouce et plus (2,5 cm et plus)'],['10DL','humide avec lubrification'],['10SL','brillant avec lubrification'],['10WL','mouillé avec lubrification']]);
+$('#hCol').innerHTML=rows(COL);
+$('#hFreq').innerHTML=rows(FREQ);
+$('#hStamp').innerHTML=[[{c:'red'},'Rouge','Saignement'],[{c:'green'},'Verte','Jour sec, sans glaire'],[{c:'white',baby:true},'Blanche bébé','Glaire : jour fertile'],[{c:'white',baby:true,t:'P'},'Peak','Dernier jour de glaire de type Peak'],[{c:'green',baby:true,t:1},'Bébé 1, 2, 3','Les 3 jours après le Peak (verte si sec, blanche si glaire)'],[{c:'yellow'},'Jaune','Profil infertile de base (PIB), défini avec votre praticienne']].map(([s,a,b])=>`<tr><td>${stHTML(s)}</td><td><strong>${a}</strong><br>${b}</td></tr>`).join('');
+
+/* ---------- mesure photo ---------- */
+const REF=[['10','Règle : 1 cm',10],['20','Règle : 2 cm',20],['e1','Pièce de 1 € (23,25 mm)',23.25],['e2','Pièce de 2 € (25,75 mm)',25.75],['e50','Pièce de 50 cts (24,25 mm)',24.25],['cb','Carte bancaire, grand côté (85,6 mm)',85.6],['x','Autre (en mm)',null]];
+$('#mRef').innerHTML=REF.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+const cv=$('#cv'),cx=cv.getContext('2d');let img=null,pts=[],res=null;
+const STEPS=['Touchez le premier bord de la référence.','Touchez le second bord de la référence.','Touchez une extrémité du filament.','Touchez l\'autre extrémité du filament.'];
+function draw(){
+  if(!img)return;cx.drawImage(img,0,0,cv.width,cv.height);
+  const r=Math.max(6,cv.width/90);cx.lineWidth=r/2;
+  pts.forEach((p,i)=>{cx.fillStyle=i<2?'#f2c230':'#e0457b';cx.beginPath();cx.arc(p.x,p.y,r,0,7);cx.fill();cx.strokeStyle='#000';cx.stroke()});
+  [[0,1,'#f2c230'],[2,3,'#e0457b']].forEach(([a,b,c])=>{if(pts[b]){cx.strokeStyle=c;cx.lineWidth=r/1.5;cx.beginPath();cx.moveTo(pts[a].x,pts[a].y);cx.lineTo(pts[b].x,pts[b].y);cx.stroke()}});
+}
+function step(){$('#mStep').textContent=pts.length<4?STEPS[pts.length]:'';$('#mAct').hidden=pts.length<1}
+function calc(){
+  res=null;$('#mRes').innerHTML='';$('#mUse').disabled=true;if(pts.length<4)return;
+  const ref=REF.find(r=>r[0]===$('#mRef').value),mm=ref[2]??parseFloat($('#mMm').value);
+  if(!(mm>0)){$('#mRes').textContent='Indiquez la longueur de la référence en millimètres.';return}
+  const dd=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rp=dd(pts[0],pts[1]);
+  if(rp<5){$('#mRes').textContent='Les deux points de référence sont trop proches.';return}
+  const L=dd(pts[2],pts[3])/rp*mm,c=L<10?'6':L<25?'8':'10',lbl={6:'collant',8:'poisseux',10:'étirable'}[c];
+  res={mm:Math.round(L),code:c};
+  $('#mRes').innerHTML=`<strong>≈ ${(L/10).toFixed(1).replace('.',',')} cm · code ${c}</strong>${(L/25.4).toFixed(2).replace('.',',')} pouce, soit ${lbl}. ${(L>8&&L<12)||(L>22&&L<28)?'Mesure proche d\'un seuil : vérifiez à l\'œil.':''}`;
+  $('#mUse').disabled=false;
+}
+$('#mRef').onchange=e=>{$('#mMm').hidden=e.target.value!=='x';calc()};$('#mMm').oninput=calc;
+$('#mFile').onchange=e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(1,1600/im.naturalWidth);cv.width=Math.round(im.naturalWidth*s);cv.height=Math.round(im.naturalHeight*s);img=im;pts=[];res=null;cv.style.display='block';draw();step();URL.revokeObjectURL(u)};
+  im.src=u;e.target.value='';
+};
+cv.addEventListener('click',e=>{
+  if(!img||pts.length>=4)return;const r=cv.getBoundingClientRect();
+  pts.push({x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height});draw();step();calc();
+});
+$('#mReset').onclick=()=>{pts=[];res=null;$('#mRes').innerHTML='';draw();step()};
+$('#mUse').onclick=()=>{if(!res)return;state.draft.obs=res.code;state.draft.stretch=res.mm;dirty=true;show('saisie');$('#saved').textContent='Code '+res.code+' reporté : pensez à enregistrer.';renderEntry()};
+
+/* ---------- compte ---------- */
+$('#bExp').onclick=()=>{
+  const blob=new Blob([JSON.stringify({exporte_le:new Date().toISOString(),jours:days},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mon-cycle-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+};
+$('#bOut').onclick=async()=>{
+  if(Object.keys(pend).length&&!window.confirm('Des jours ne sont pas encore synchronisés et seront perdus. Se déconnecter quand même ?'))return;
+  try{await sb?.auth.signOut()}catch(e){}
+  ['fc-days','fc-pend','fc-uid','fc-mail'].forEach(LS.del);days={};pend={};uid=null;lock('');
+};
+
+/* ---------- onglets ---------- */
+function show(t){state.tab=t;['saisie','recap','aide'].forEach(x=>$('#tab-'+x).hidden=x!==t);$$('nav button').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(t==='recap')renderRecap();scrollTo(0,0)}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+/* ---------- connexion ---------- */
+function lock(msg){document.body.classList.add('locked');$('#auth').hidden=false;$('#aMsg').textContent=msg||'';sync('')}
+function unlock(user){
+  if(user){if(uid&&uid!==user.id){days={};pend={}}uid=user.id;email=user.email||'';LS.set('fc-uid',uid);LS.set('fc-mail',email);saveLocal()}
+  document.body.classList.remove('locked');$('#auth').hidden=true;
+  $('#acc').textContent=email?'Connectée avec '+email:'';
+  loadDraft();renderEntry();show(state.tab);pull();flush();
+}
+const aMsg=t=>{$('#aMsg').textContent=t};
+$('#aForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!sb)return;aMsg('Connexion…');
+  const r=await sb.auth.signInWithPassword({email:$('#aMail').value.trim(),password:$('#aPw').value});
+  if(r.error){aMsg(/confirm/i.test(r.error.message)?'Confirmez d\'abord votre adresse avec le lien reçu par e-mail.':/invalid/i.test(r.error.message)?'E-mail ou mot de passe incorrect.':'Connexion impossible : '+r.error.message);return}
+  $('#aPw').value='';unlock(r.data.user);
+});
+$('#aUp').onclick=async()=>{
+  if(!sb)return;const em=$('#aMail').value.trim(),pw=$('#aPw').value;
+  if(!em||pw.length<8){aMsg('Saisissez un e-mail et un mot de passe de 8 caractères minimum.');return}
+  aMsg('Création du compte…');
+  const r=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.href.split('#')[0].split('?')[0]}});
+  if(r.error){aMsg(/not allowed|disabled/i.test(r.error.message)?'Les inscriptions sont fermées sur cette application.':'Création impossible : '+r.error.message);return}
+  if(r.data.session){$('#aPw').value='';unlock(r.data.user)}
+  else aMsg('Compte créé. Ouvrez le lien reçu par e-mail pour confirmer, puis revenez ici vous connecter.');
+};
+
+async function boot(){
+  if(!cfgOk){lock('Configuration manquante : remplissez le fichier config.js (voir le guide, étape 3).');$('#aForm').hidden=true;return}
+  if(!sb){
+    if(uid){unlock(null);sync('Hors ligne · gardé sur le téléphone');return}
+    lock('Impossible de joindre le service de connexion. Vérifiez votre connexion internet puis rouvrez l\'application.');return;
+  }
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session)unlock(data.session.user);
+  else if(uid&&!navigator.onLine){unlock(null);sync('Hors ligne · gardé sur le téléphone')}
+  else lock('');
+  sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'&&uid)lock('Votre session a expiré : reconnectez-vous.')});
+}
+addEventListener('online',()=>{pull()});
+addEventListener('offline',()=>sync('Hors ligne · gardé sur le téléphone'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&uid&&!document.body.classList.contains('locked')){if(!dirty&&state.date!==today()&&!days[state.date]){state.date=today();loadDraft()}pull()}});
+boot();
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
